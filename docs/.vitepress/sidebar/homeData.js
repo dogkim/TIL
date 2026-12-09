@@ -151,11 +151,13 @@ const SECTION_BY_GROUP = {
 }
 
 function tileTitle(doc) {
+  // 파일명이 날짜뿐이면(예: 260827.md) titleFromFilename이 빈 문자열을 주므로 파일명을 그대로 씀
+  const title = doc.title || doc.fileName.replace(/\.md$/, '')
   if (doc.group === 'Projects') {
     const m = doc.link.match(/^\/computer\/project\/([^/]+)\/.+/)
-    if (m) return `${m[1]} · ${doc.title}`
+    if (m) return `${m[1]} · ${title}`
   }
-  return doc.title
+  return title
 }
 
 // 강의 자막 원본은 홈 타일에서만 뺀다 (사이드바·검색에는 그대로 남음)

@@ -1,7 +1,8 @@
 <script setup>
 import { withBase } from 'vitepress'
 
-// items: [{ title, link, section, sub?, pin?, label? }]
+// items: [{ title, link, section, sub?, date?, pin?, label? }]
+// date(YYYY-MM-DD)가 있으면 sub를 <time>으로, 없으면(라운지 설명 등) 일반 텍스트로 표시
 defineProps({
   items: { type: Array, required: true },
 })
@@ -20,7 +21,8 @@ defineProps({
         <span v-if="it.label" class="tile-tag">{{ it.label }}</span>
         <div class="tile-title">{{ it.title }}</div>
       </div>
-      <time v-if="it.sub" class="tile-sub">{{ it.sub }}</time>
+      <time v-if="it.sub && it.date" class="tile-sub" :datetime="it.date">{{ it.sub }}</time>
+      <span v-else-if="it.sub" class="tile-sub">{{ it.sub }}</span>
     </a>
   </div>
 </template>
@@ -43,18 +45,23 @@ defineProps({
   overflow: hidden;
   transition: transform 0.12s;
 }
-.tile:hover {
+.tile:hover,
+.tile:focus-visible {
   transform: translate(-2px, -2px);
   box-shadow: 4px 4px 0 #1c1a17;
+}
+.tile:focus-visible {
+  outline: 2px solid var(--home-text);
+  outline-offset: 3px;
 }
 .tile-title {
   font-size: 15px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+/* 흰 글자 대비가 가장 낮은 기록(#5e8c45) 타일 때문에 투명도는 두지 않음 */
 .tile-sub {
   font-size: 13px;
-  opacity: 0.9;
 }
 .tile.phil { background: var(--c-phil); color: #1c1a17; }
 .tile.rec { background: var(--c-rec); }
@@ -65,7 +72,8 @@ defineProps({
   color: var(--home-text);
   border: 1px dotted var(--home-dot);
 }
-.tile.pin:hover {
+.tile.pin:hover,
+.tile.pin:focus-visible {
   box-shadow: 4px 4px 0 var(--home-text);
 }
 .tile-tag {
@@ -76,7 +84,8 @@ defineProps({
   margin-bottom: 8px;
   font-size: 13px;
 }
-html.dark .tile:hover {
+html.dark .tile:hover,
+html.dark .tile:focus-visible {
   box-shadow: 4px 4px 0 #f2eee4;
 }
 

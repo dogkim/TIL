@@ -4,6 +4,7 @@ import SidebarNode from './components/SidebarNode.vue'
 import CategoryIndex from './components/CategoryIndex.vue'
 import MeditateWidget from './components/MeditateWidget.vue'
 import SectionLanding from './components/SectionLanding.vue'
+import ProjectShowcase from './components/ProjectShowcase.vue'
 import { h } from 'vue'
 import './custom.css'
 import './home.css'
@@ -20,5 +21,6 @@ export default {
     app.component('CategoryIndex', CategoryIndex)
     app.component('MeditateWidget', MeditateWidget)
     app.component('SectionLanding', SectionLanding)
+    app.component('ProjectShowcase', ProjectShowcase)
   }
 }

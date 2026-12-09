@@ -7,7 +7,7 @@
   --home-panel: #f6f1e0;
   --home-text: #1c1a17;
   --home-muted: #55503f;
-  --home-faint: #857f6c;
+  --home-faint: #736d5b; /* #857f6c는 배경 대비 3.9:1이라 4.5:1 이상으로 어둡게 */
   --home-line: #cfc8b0;
   --home-hairline: #e4dec9;
   --home-dot: #1c1a17;

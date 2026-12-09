@@ -69,11 +69,14 @@ function toggleItem(key) {
   openItem.value = openItem.value === key ? null : key
 }
 
+// window에 걸어서 포커스 위치와 상관없이 동작 (예전에는 .home-shell에 포커스가 있을 때만 동작)
 function onKeydown(e) {
   const isMeta = e.metaKey || e.ctrlKey
   if (isMeta && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     paletteOpen.value = true
+  } else if (e.key === 'Escape' && mobileSidebarOpen.value) {
+    mobileSidebarOpen.value = false
   }
 }
 
@@ -129,18 +132,26 @@ watch(() => route.path, () => {
 onMounted(() => {
   loadAtmosphere()
   window.addEventListener('scroll', updateActiveHeading, { passive: true })
+  window.addEventListener('keydown', onKeydown)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', updateActiveHeading)
+  window.removeEventListener('keydown', onKeydown)
 })
 </script>
 
 <template>
-  <div class="home-shell" tabindex="0" @keydown="onKeydown">
+  <div class="home-shell">
     <header class="home-header">
       <div class="home-header-left">
-        <button class="mobile-menu-btn" @click="mobileSidebarOpen = !mobileSidebarOpen" aria-label="메뉴 열기">
-          <span :class="{ open: mobileSidebarOpen }" class="burger"><span /><span /><span /></span>
+        <button
+          class="mobile-menu-btn"
+          aria-controls="site-sidebar"
+          :aria-expanded="mobileSidebarOpen"
+          :aria-label="mobileSidebarOpen ? '메뉴 닫기' : '메뉴 열기'"
+          @click="mobileSidebarOpen = !mobileSidebarOpen"
+        >
+          <span :class="{ open: mobileSidebarOpen }" class="burger" aria-hidden="true"><span /><span /><span /></span>
         </button>
         <a :href="withBase('/')" class="home-icon" aria-label="홈으로">
           <SiteIcon />
@@ -151,18 +162,22 @@ onBeforeUnmount(() => {
         <a v-for="n in NAV" :key="n.link" :href="withBase(n.link)" :class="{ active: isNavActive(n) }">{{ n.label }}</a>
       </nav>
       <div class="home-header-right">
-        <button class="home-search-btn" @click="paletteOpen = true">
-          검색 <span class="kbd">Ctrl K</span>
+        <button class="home-search-btn" aria-keyshortcuts="Control+K" @click="paletteOpen = true">
+          검색 <span class="kbd" aria-hidden="true">Ctrl K</span>
         </button>
+        <!--
+          isDark는 SSR에서 항상 false라서 글자/속성을 isDark로 바꾸면 다크 모드 사용자에게
+          하이드레이션 불일치가 남. 두 글자를 모두 그리고 html.dark 클래스로 하나만 보여 줌.
+        -->
         <button
           class="home-theme-btn home-fx-btn"
           :class="{ off: !atmosphereOn }"
           :aria-pressed="atmosphereOn"
-          :aria-label="isDark ? '눈 효과 전환' : '벚꽃 효과 전환'"
+          aria-label="눈·벚꽃 효과"
           @click="toggleAtmosphere"
-        >{{ isDark ? '눈' : '벚꽃' }}</button>
-        <button class="home-theme-btn" @click="isDark = !isDark" aria-label="테마 전환">
-          {{ isDark ? '◑' : '◐' }}
+        ><span class="when-light" aria-hidden="true">벚꽃</span><span class="when-dark" aria-hidden="true">눈</span></button>
+        <button class="home-theme-btn" aria-label="라이트/다크 테마 전환" @click="isDark = !isDark">
+          <span class="when-light" aria-hidden="true">◐</span><span class="when-dark" aria-hidden="true">◑</span>
         </button>
       </div>
     </header>
@@ -175,13 +190,14 @@ onBeforeUnmount(() => {
 
     <div class="home-body">
       <aside
+        id="site-sidebar"
         class="home-sidebar"
         :class="{ collapsed: railCollapsed, 'mobile-open': mobileSidebarOpen, 'desktop-hidden': isFullWidth }"
       >
         <template v-if="!railCollapsed">
           <div class="sidebar-top">
             <span class="sidebar-label">VAULT</span>
-            <button class="rail-toggle" @click="railCollapsed = true">⟨</button>
+            <button class="rail-toggle" aria-label="사이드바 접기" :aria-expanded="true" @click="railCollapsed = true">⟨</button>
           </div>
           <nav class="sidebar-mobile-nav">
             <a v-for="n in NAV" :key="n.link" :href="withBase(n.link)" :class="{ active: isNavActive(n) }">{{ n.label }}</a>
@@ -206,8 +222,8 @@ onBeforeUnmount(() => {
           <!-- 섹션 밖(홈, Lounge 등): 전체 그룹 아코디언 -->
           <template v-else>
           <div v-for="g in data.groups" :key="g.key" class="sidebar-group">
-            <button class="sidebar-group-row" @click="toggleGroup(g.key)">
-              <span class="caret">{{ openGroup === g.key ? '▾' : '▸' }}</span>
+            <button class="sidebar-group-row" :aria-expanded="openGroup === g.key" @click="toggleGroup(g.key)">
+              <span class="caret" aria-hidden="true">{{ openGroup === g.key ? '▾' : '▸' }}</span>
               <span class="sidebar-group-label">{{ g.label }}</span>
               <span class="sidebar-group-count">{{ String(g.count).padStart(2, '0') }}</span>
             </button>
@@ -225,7 +241,7 @@ onBeforeUnmount(() => {
           </template>
         </template>
         <template v-else>
-          <button class="rail-toggle rail-toggle-collapsed" @click="railCollapsed = false">⟩</button>
+          <button class="rail-toggle rail-toggle-collapsed" aria-label="사이드바 펼치기" :aria-expanded="false" @click="railCollapsed = false">⟩</button>
         </template>
       </aside>
 
@@ -265,7 +281,17 @@ onBeforeUnmount(() => {
   min-height: 100vh;
   background: var(--home-bg);
   color: var(--home-text);
-  outline: none;
+}
+
+/* 테마에 따라 둘 중 하나만 보임 (VitePress가 첫 페인트 전에 html.dark를 붙임) */
+.when-dark {
+  display: none;
+}
+html.dark .when-dark {
+  display: inline;
+}
+html.dark .when-light {
+  display: none;
 }
 
 .home-header,
@@ -289,6 +315,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 .home-icon {
   display: flex;
@@ -304,6 +331,7 @@ onBeforeUnmount(() => {
   font-size: 13px;
   color: var(--home-text);
   text-decoration: none;
+  white-space: nowrap;
 }
 .home-nav {
   display: flex;
@@ -328,8 +356,12 @@ onBeforeUnmount(() => {
 .home-header-right {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   margin-left: auto;
   gap: 10px;
+}
+.home-header-right button {
+  white-space: nowrap;
 }
 .home-search-btn {
   display: flex;
@@ -646,6 +678,22 @@ onBeforeUnmount(() => {
 
   .home-toc {
     display: none !important;
+  }
+}
+
+/* 아주 좁은 폰(≤360px): 헤더가 넘치지 않게 간격을 줄이고 글자 이름은 숨김 (아이콘이 홈 링크) */
+@media (max-width: 360px) {
+  .home-header-left,
+  .home-header-right {
+    gap: 6px;
+  }
+  .home-brand {
+    display: none;
+  }
+  .home-search-btn,
+  .home-fx-btn {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 }
 </style>

@@ -40,6 +40,7 @@ const items = computed(() => {
     title: t.title,
     link: t.link,
     section: t.section,
+    date: t.date,
     sub: formatDate(t.date),
   }))
   if (filter.value !== 'all') return notes
@@ -71,7 +72,7 @@ function goRandom() {
       공부한 것과 만든 것을 적어 두는 노트. 철학과 컴퓨터공학을 같이 배우는 대학생의 기록입니다.
     </p>
 
-    <div class="chips">
+    <div class="chips" role="group" aria-label="노트 필터">
       <button
         v-for="c in CHIPS"
         :key="c.key"
@@ -80,11 +81,20 @@ function goRandom() {
         :aria-pressed="filter === c.key"
         @click="select(c.key)"
       >{{ c.label }}</button>
-      <button class="chip" @click="goRandom">아무거나</button>
-      <button class="chip round" @click="emit('open-search')">검색</button>
+      <!-- 현재 칩 범위에 노트가 없으면 누를 수 없게 -->
+      <button
+        class="chip"
+        :disabled="!filtered.length"
+        aria-label="아무거나: 선택한 범위의 무작위 노트로 이동"
+        @click="goRandom"
+      >아무거나</button>
+      <button class="chip round" aria-haspopup="dialog" @click="emit('open-search')">검색</button>
     </div>
 
-    <TileGrid :items="items" />
+    <TileGrid v-if="items.length" :items="items" />
+    <p v-if="!filtered.length" class="home-empty">
+      {{ filter === 'all' ? '아직 노트가 없습니다.' : '이 섹션에는 아직 노트가 없습니다.' }}
+    </p>
 
     <div v-if="hasMore" class="more-row">
       <button class="chip" @click="shown += PAGE_SIZE">더 보기</button>
@@ -140,11 +150,26 @@ function goRandom() {
 .chip:hover {
   background: var(--home-panel);
 }
+.chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.chip:disabled:hover {
+  background: none;
+}
 .chip.on {
   border: 1px solid var(--home-dot);
 }
 .chip.round {
   border-radius: 99px;
+}
+
+.home-empty {
+  margin: 24px 0 0;
+  padding: 24px 16px;
+  border: 1px dotted var(--home-dot);
+  color: var(--home-muted);
+  text-align: center;
 }
 
 .more-row {
