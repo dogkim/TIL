@@ -71,7 +71,7 @@ const neighbours = computed(() => {
   text-align: right;
 }
 .pager-label {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--home-mono);
   font-size: 11px;
   color: var(--home-faint);
 }

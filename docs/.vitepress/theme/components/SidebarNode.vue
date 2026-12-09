@@ -95,6 +95,7 @@ watch(
   padding-bottom: 4px;
   background: none;
   border: none;
+  font-family: inherit;
   text-decoration: none;
   cursor: pointer;
   text-align: left;
@@ -118,12 +119,16 @@ watch(
   color: var(--home-text);
 }
 .snode-link.active {
-  color: var(--home-accent);
-  font-weight: 600;
-  border-left-color: var(--home-accent);
+  color: #1c1a17;
+  background: #fff200;
+  font-weight: 700;
+  border-left-color: transparent;
+}
+.snode-row:hover .snode-link.active {
+  color: #1c1a17;
 }
 .snode-children {
-  border-left: 1px solid var(--home-hairline);
+  border-left: 1px dotted var(--home-dot);
   margin-left: 10px;
 }
 </style>

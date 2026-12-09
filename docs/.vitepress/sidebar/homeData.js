@@ -70,6 +70,8 @@ function collectDocs(dirAbs, urlPrefix, group, excludeDirs = [], acc = []) {
         link: `${urlPrefix}/${e.name.replace(/\.md$/, '')}`,
         group,
         mtimeMs: stat.mtimeMs,
+        abs: full,
+        fileName: e.name,
       })
     }
   }
@@ -92,6 +94,87 @@ function annotateItem(item, mtimeByLink) {
   }
   walk(item)
   return { ...item, count, updated: toDate(latest) }
+}
+
+// ---- 홈 타일용 날짜/섹션 계산 ----
+const pad2 = (n) => String(n).padStart(2, '0')
+
+function isValidYmd(y, m, d) {
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+}
+
+// ① 프론트매터 date: 파일 앞부분만 읽어서 YYYY-MM-DD 추출
+function dateFromFrontmatter(abs) {
+  let fd
+  try {
+    fd = fs.openSync(abs, 'r')
+    const buf = Buffer.alloc(2048)
+    const n = fs.readSync(fd, buf, 0, buf.length, 0)
+    const head = buf.toString('utf8', 0, n).replace(/^\uFEFF/, '')
+    const fm = head.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+    if (!fm) return ''
+    const m = fm[1].match(/^date:\s*["']?(\d{4})-(\d{2})-(\d{2})/m)
+    if (m && isValidYmd(+m[1], +m[2], +m[3])) return `${m[1]}-${m[2]}-${m[3]}`
+  } catch {
+    // 읽기 실패 시 다음 후보로
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd)
+  }
+  return ''
+}
+
+// ② 파일명 앞의 날짜: YYYY-MM-DD, YYYYMMDD, YYMMDD
+function dateFromFileName(fileName) {
+  const base = fileName.replace(/\.md$/, '')
+  let m = base.match(/^(\d{4})-(\d{2})-(\d{2})(?!\d)/)
+  if (m && isValidYmd(+m[1], +m[2], +m[3])) return `${m[1]}-${m[2]}-${m[3]}`
+  m = base.match(/^(\d{4})(\d{2})(\d{2})(?!\d)/)
+  if (m && isValidYmd(+m[1], +m[2], +m[3])) return `${m[1]}-${m[2]}-${m[3]}`
+  m = base.match(/^(\d{2})(\d{2})(\d{2})(?!\d)/)
+  if (m && isValidYmd(2000 + +m[1], +m[2], +m[3])) return `20${m[1]}-${m[2]}-${m[3]}`
+  return ''
+}
+
+// ③ mtime (로컬 날짜)
+function dateFromMtime(ms) {
+  const d = new Date(ms)
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
+}
+
+const SECTION_BY_GROUP = {
+  Philosophy: 'phil',
+  Records: 'rec',
+  'Computer Science': 'cs',
+  Projects: 'proj',
+}
+
+function tileTitle(doc) {
+  // 파일명이 날짜뿐이면(예: 260827.md) titleFromFilename이 빈 문자열을 주므로 파일명을 그대로 씀
+  const title = doc.title || doc.fileName.replace(/\.md$/, '')
+  if (doc.group === 'Projects') {
+    const m = doc.link.match(/^\/computer\/project\/([^/]+)\/.+/)
+    if (m) return `${m[1]} · ${title}`
+  }
+  return title
+}
+
+// 강의 자막 원본은 홈 타일에서만 뺀다 (사이드바·검색에는 그대로 남음)
+const HIDDEN_FROM_TILES = ['/Raw-Transcripts/']
+
+function buildTiles(docs) {
+  return docs
+    .filter(d => !HIDDEN_FROM_TILES.some(p => d.link.includes(p)))
+    .map(d => ({
+      title: tileTitle(d),
+      link: d.link,
+      section: SECTION_BY_GROUP[d.group],
+      date: dateFromFrontmatter(d.abs) || dateFromFileName(d.fileName) || dateFromMtime(d.mtimeMs),
+      mtimeMs: d.mtimeMs,
+    }))
+    .sort((a, b) => (a.date === b.date ? b.mtimeMs - a.mtimeMs : a.date < b.date ? 1 : -1))
+    .map(({ title, link, section, date }) => ({ title, link, section, date }))
 }
 
 export function buildHomeData(docsRoot) {
@@ -176,6 +259,7 @@ export function buildHomeData(docsRoot) {
       groups,
       searchIndex: everyDoc.map(d => ({ title: d.title, link: d.link, group: d.group })),
       recentNotes,
+      tiles: buildTiles(everyDoc),
       stats: {
         noteCount: everyDoc.length,
         projectCount,

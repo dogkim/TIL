@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIL 홈 시안 · 타일</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fffdf7;
+    --ink: #1c1a17;
+    --dot: #1c1a17;
+    --cs: #2f6690;
+    --phil: #f0a500;
+    --proj: #283470;
+    --rec: #5e8c45;
+    --mark: #fff200;
+    --mono: 'Nanum Gothic Coding', 'D2Coding', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--mono); font-size: 14px; line-height: 1.6; }
+  a { color: inherit; text-decoration: none; }
+  .page { max-width: 1040px; margin: 0 auto; padding: 24px 24px 80px; }
+
+  /* 머리 */
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .mark { width: 88px; height: 88px; image-rendering: pixelated; }
+  .nav { display: flex; gap: 22px; align-items: center; padding-top: 6px; }
+  .nav a:hover { text-decoration: underline; }
+  .sticker { position: relative; display: inline-block; margin-top: 56px; margin-right: 10px; background: var(--mark); padding: 2px 8px; transform: rotate(-3deg); }
+  .name { margin: 14px 0 22px; }
+  .intro { max-width: 520px; margin: 0 0 22px; }
+
+  /* 필터 칩 */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+  .chip { font: inherit; background: none; color: inherit; border: 1px dotted var(--dot); padding: 8px 16px; cursor: pointer; }
+  .chip:hover { background: #f3eedd; }
+  .chip.on { border: 1px solid var(--dot); }
+  .chip.round { border-radius: 99px; }
+
+  /* 타일 */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .tile { aspect-ratio: 1 / 1.08; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; transition: transform .12s; }
+  .tile:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+  .tile .t { font-size: 15px; }
+  .tile time { font-size: 13px; opacity: .9; }
+  .tile.cs { background: var(--cs); }
+  .tile.phil { background: var(--phil); color: var(--ink); }
+  .tile.proj { background: var(--proj); }
+  .tile.rec { background: var(--rec); }
+  .tile.pin { background: var(--bg); color: var(--ink); border: 1px dotted var(--dot); }
+  .tile .tag { align-self: flex-start; background: var(--ink); color: #fff; padding: 0 6px; margin-bottom: 8px; font-size: 13px; }
+  .tile.hide { display: none; }
+
+  .foot { margin-top: 56px; padding-top: 16px; border-top: 1px dotted var(--dot); display: flex; justify-content: space-between; font-size: 13px; }
+
+  @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, 1fr); } .sticker { margin-top: 20px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="head">
+    <svg class="mark" viewBox="0 0 11 11" aria-label="til" shape-rendering="crispEdges">
+      <g fill="#1c1a17">
+        <rect x="1" y="1" width="1" height="9"/><rect x="0" y="2" width="3" height="1"/>
+        <rect x="4" y="1" width="1" height="1"/><rect x="4" y="3" width="1" height="7"/>
+        <rect x="7" y="1" width="1" height="9"/><rect x="7" y="9" width="3" height="1"/>
+      </g>
+    </svg>
+    <div>
+      <nav class="nav"><a href="#">소개</a><a href="#">라운지</a></nav>
+      <span class="sticker">처음이면?</span>
+    </div>
+  </header>
+
+  <h1 class="name" style="font-size:14px;font-weight:400">til.vault</h1>
+  <p class="intro">공부한 것과 만든 것을 적어 두는 노트. 철학과 컴퓨터공학을 같이 배우는 대학생의 기록입니다.</p>
+
+  <div class="chips" id="chips">
+    <button class="chip on" data-f="all">전체</button>
+    <button class="chip" data-f="phil">철학</button>
+    <button class="chip" data-f="rec">기록</button>
+    <button class="chip" data-f="cs">컴퓨터공학</button>
+    <button class="chip" data-f="proj">프로젝트</button>
+    <button class="chip" id="rand">아무거나</button>
+    <button class="chip round">검색</button>
+  </div>
+
+  <main class="grid" id="grid">
+    <a class="tile pin" data-s="all" href="#"><div><span class="tag">고정:</span><div class="t">이 사이트에 대해</div></div><time>2026년 12월 9일</time></a>
+    <a class="tile phil" data-s="phil" href="#"><div class="t">28. AI 윤리 마무리, 기말 범위</div><time>2026년 12월 7일</time></a>
+    <a class="tile cs" data-s="cs" href="#"><div class="t">AWS-PBL 또리 프로젝트 정리</div><time>2026년 11월 28일</time></a>
+    <a class="tile proj" data-s="proj" href="#"><div class="t">Zing: 일기로 매칭하는 교환학생 앱</div><time>2026년 8월</time></a>
+    <a class="tile rec" data-s="rec" href="#"><div class="t">학·석사 연계과정 지원 준비</div><time>2026년 11월 14일</time></a>
+    <a class="tile phil" data-s="phil" href="#"><div class="t">17~27. 롤스, 메타윤리학, 응용 윤리</div><time>2026년 12월 5일</time></a>
+    <a class="tile cs" data-s="cs" href="#"><div class="t">NVMeVirt GC 실험: virt_watermark 2차</div><time>2026년 11월 20일</time></a>
+    <a class="tile proj" data-s="proj" href="#"><div class="t">imfoster: 공지를 모아 알려 주는 봇</div><time>2026년 8월</time></a>
+  </main>
+
+  <footer class="foot"><span>Built with VitePress</span><span>wherry03@knu.ac.kr</span></footer>
+</div>
+<script>
+  const chips = document.querySelectorAll('.chip[data-f]');
+  const tiles = [...document.querySelectorAll('.tile')];
+  chips.forEach(c => c.onclick = () => {
+    chips.forEach(x => x.classList.remove('on')); c.classList.add('on');
+    tiles.forEach(t => t.classList.toggle('hide', c.dataset.f !== 'all' && t.dataset.s !== c.dataset.f));
+  });
+  document.getElementById('rand').onclick = () => {
+    const t = tiles[Math.floor(Math.random() * tiles.length)];
+    t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    t.style.outline = '3px solid #1c1a17'; setTimeout(() => t.style.outline = '', 900);
+  };
+</script>
+</body>
+</html>
