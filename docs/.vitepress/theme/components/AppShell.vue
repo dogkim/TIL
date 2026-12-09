@@ -4,30 +4,42 @@ import { useData, useRoute, withBase } from 'vitepress'
 import { containsActive, isActiveLink } from '../utils/activePath.js'
 import SidebarNode from './SidebarNode.vue'
 import HomeContent from './HomeContent.vue'
+import LoungeContent from './LoungeContent.vue'
 import CommandPalette from './CommandPalette.vue'
 import Snow from './Atmosphere.vue'
 import SiteIcon from './SiteIcon.vue'
 import NoteMeta from './NoteMeta.vue'
 import NotePager from './NotePager.vue'
+import { atmosphereOn, loadAtmosphere, toggleAtmosphere } from '../utils/atmosphereState.js'
 
 const { isDark, theme, page } = useData()
 const data = theme.value.homeData
 
 const isHome = computed(() => page.value.relativePath === 'index.md')
 const isMeditate = computed(() => page.value.relativePath === 'meditate.md')
+const isLounge = computed(() => page.value.relativePath === 'lounge/index.md')
+const isAbout = computed(() => page.value.relativePath === 'about.md')
 const isDiary = computed(() => page.value.relativePath.startsWith('Diary/'))
-// 일반 노트 페이지 (홈, Lounge, 섹션 index 제외)
+// 사이드바를 데스크톱에서 숨기고 전체 폭을 쓰는 페이지
+const isFullWidth = computed(() => isHome.value || isLounge.value || isMeditate.value)
+// 일반 노트 페이지 (홈, 라운지, 소개, 섹션 index 제외)
 const isNote = computed(() =>
-  !isHome.value && !isMeditate.value && !/(^|\/)index\.md$/.test(page.value.relativePath)
+  !isHome.value && !isMeditate.value && !isAbout.value && !/(^|\/)index\.md$/.test(page.value.relativePath)
 )
 
+// 상단 메뉴 (섹션 메뉴는 홈의 칩이 대신함)
 const NAV = [
-  // group: 이 섹션 첫 페이지(index)로 왔을 때 펼칠 사이드바 그룹 key (index 페이지는 트리에 없어서 따로 매핑)
-  { label: 'Projects', link: '/computer/project/', group: 'projects' },
-  { label: 'Computer Science', link: '/computer/', group: 'cs' },
-  { label: 'Philosophy', link: '/philosophy/', group: 'philosophy' },
-  { label: 'Records', link: '/records/', group: 'records' },
-  { label: 'Lounge', link: '/meditate' },
+  { label: '소개', link: '/about' },
+  { label: '라운지', link: '/lounge/' },
+]
+
+// 섹션 index 페이지는 사이드바 트리에 없어서, 그 링크 → 사이드바 그룹 key를 따로 매핑
+// (순서 중요: /computer/project/ 가 /computer/ 보다 먼저)
+const SECTIONS = [
+  { link: '/computer/project/', group: 'projects' },
+  { link: '/computer/', group: 'cs' },
+  { link: '/philosophy/', group: 'philosophy' },
+  { link: '/records/', group: 'records' },
 ]
 
 const railCollapsed = ref(false)
@@ -82,20 +94,21 @@ function updateActiveHeading() {
 
 const route = useRoute()
 
-// 현재 섹션 key: 현재 글이 속한 그룹 → (섹션 index 페이지면) 해당 NAV의 group → 없으면 null
+// 현재 섹션 key: 현재 글이 속한 그룹 → (섹션 index 페이지면) 해당 SECTIONS의 group → 없으면 null
 const currentGroup = computed(() => {
   const g = data.groups.find(g => g.items.some(item => containsActive(route.path, item)))
   if (g) return g.key
-  const n = NAV.find(n => n.group && isActiveLink(route.path, n.link))
+  const n = SECTIONS.find(n => isActiveLink(route.path, n.link))
   return n ? n.group : null
 })
 const currentGroupData = computed(() => data.groups.find(g => g.key === currentGroup.value) || null)
-// 사이드바 섹션 헤더가 걸 링크 (해당 섹션의 NAV 링크)
-const currentGroupLink = computed(() => NAV.find(n => n.group === currentGroup.value)?.link || '/')
+// 사이드바 섹션 헤더가 걸 링크 (해당 섹션의 index 링크)
+const currentGroupLink = computed(() => SECTIONS.find(n => n.group === currentGroup.value)?.link || '/')
 
-// 탑바/모바일 nav의 active 표시: 섹션이면 group 일치, Lounge는 meditate 페이지에서
+// 상단 메뉴 active 표시: 라운지는 라운지/명상 페이지에서
 function isNavActive(n) {
-  return n.group ? n.group === currentGroup.value : isMeditate.value
+  if (n.link === '/about') return isAbout.value
+  return isLounge.value || isMeditate.value
 }
 
 watch(() => page.value.relativePath, () => {
@@ -114,6 +127,7 @@ watch(() => route.path, () => {
 }, { immediate: true })
 
 onMounted(() => {
+  loadAtmosphere()
   window.addEventListener('scroll', updateActiveHeading, { passive: true })
 })
 onBeforeUnmount(() => {
@@ -138,8 +152,15 @@ onBeforeUnmount(() => {
       </nav>
       <div class="home-header-right">
         <button class="home-search-btn" @click="paletteOpen = true">
-          검색 <span class="kbd">⌘K</span>
+          검색 <span class="kbd">Ctrl K</span>
         </button>
+        <button
+          class="home-theme-btn home-fx-btn"
+          :class="{ off: !atmosphereOn }"
+          :aria-pressed="atmosphereOn"
+          :aria-label="isDark ? '눈 효과 전환' : '벚꽃 효과 전환'"
+          @click="toggleAtmosphere"
+        >{{ isDark ? '눈' : '벚꽃' }}</button>
         <button class="home-theme-btn" @click="isDark = !isDark" aria-label="테마 전환">
           {{ isDark ? '◑' : '◐' }}
         </button>
@@ -155,7 +176,7 @@ onBeforeUnmount(() => {
     <div class="home-body">
       <aside
         class="home-sidebar"
-        :class="{ collapsed: railCollapsed, 'mobile-open': mobileSidebarOpen, 'desktop-hidden': isMeditate }"
+        :class="{ collapsed: railCollapsed, 'mobile-open': mobileSidebarOpen, 'desktop-hidden': isFullWidth }"
       >
         <template v-if="!railCollapsed">
           <div class="sidebar-top">
@@ -208,8 +229,9 @@ onBeforeUnmount(() => {
         </template>
       </aside>
 
-      <main class="home-main" :class="{ 'home-main-full': isMeditate }">
-        <HomeContent v-if="isHome" :data="data" />
+      <main class="home-main" :class="{ 'home-main-full': isFullWidth }">
+        <HomeContent v-if="isHome" :data="data" @open-search="paletteOpen = true" />
+        <LoungeContent v-else-if="isLounge" />
         <div v-else class="vp-doc doc-content" :class="{ 'meditate-content': isMeditate, 'diary-content': isDiary }">
           <NoteMeta v-if="isNote" />
           <Content />
@@ -217,7 +239,7 @@ onBeforeUnmount(() => {
         </div>
       </main>
 
-      <aside v-if="!isHome && !isMeditate && tocHeaders.length" class="home-toc">
+      <aside v-if="!isFullWidth && tocHeaders.length" class="home-toc">
         <div class="toc-label">ON THIS PAGE</div>
         <a
           v-for="h in tocHeaders"
@@ -246,6 +268,12 @@ onBeforeUnmount(() => {
   outline: none;
 }
 
+.home-header,
+.home-sidebar,
+.home-toc {
+  font-family: var(--home-mono);
+}
+
 .home-header {
   position: sticky;
   top: 0;
@@ -254,7 +282,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   padding: 0 32px;
-  border-bottom: 1px solid var(--home-hairline);
+  border-bottom: 1px dotted var(--home-dot);
   background: var(--home-bg);
 }
 .home-header-left {
@@ -268,18 +296,18 @@ onBeforeUnmount(() => {
   color: var(--home-text);
 }
 .home-icon svg {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
 }
 .home-brand {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  color: var(--home-faint);
+  font-family: var(--home-mono);
+  font-size: 13px;
+  color: var(--home-text);
   text-decoration: none;
 }
 .home-nav {
   display: flex;
-  gap: 28px;
+  gap: 22px;
   margin-left: 56px;
 }
 .home-nav a {
@@ -289,13 +317,13 @@ onBeforeUnmount(() => {
 }
 .home-nav a:hover {
   color: var(--home-text);
+  text-decoration: underline;
 }
-/* 현재 섹션 표시 */
+/* 현재 메뉴 표시 */
 .home-nav a.active {
   color: var(--home-text);
-  font-weight: 600;
-  border-bottom: 2px solid var(--home-accent);
-  padding-bottom: 2px;
+  font-weight: 700;
+  text-decoration: underline;
 }
 .home-header-right {
   display: flex;
@@ -307,28 +335,41 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--home-line);
-  background: var(--home-panel);
-  color: var(--home-muted);
-  border-radius: 6px;
+  border: 1px dotted var(--home-dot);
+  background: none;
+  color: var(--home-text);
   padding: 6px 10px;
+  font: inherit;
   font-size: 13px;
   cursor: pointer;
 }
+.home-search-btn:hover,
+.home-theme-btn:hover {
+  background: var(--home-panel);
+}
 .kbd {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--home-mono);
   font-size: 11px;
   color: var(--home-faint);
 }
 .home-theme-btn {
-  width: 32px;
+  min-width: 32px;
   height: 32px;
-  border: 1px solid var(--home-line);
-  background: var(--home-panel);
-  border-radius: 6px;
-  font-family: 'JetBrains Mono', monospace;
+  border: 1px dotted var(--home-dot);
+  background: none;
+  font: inherit;
+  font-size: 13px;
   cursor: pointer;
   color: var(--home-text);
+}
+/* 눈/벚꽃 토글: 켜짐은 실선, 꺼짐은 점선 + 흐리게 */
+.home-fx-btn {
+  padding: 0 10px;
+  border-style: solid;
+}
+.home-fx-btn.off {
+  border-style: dotted;
+  color: var(--home-faint);
 }
 
 .home-body {
@@ -343,7 +384,7 @@ onBeforeUnmount(() => {
   height: calc(100vh - 57px);
   overflow-y: auto;
   padding: 20px 16px;
-  border-right: 1px solid var(--home-hairline);
+  border-right: 1px dotted var(--home-dot);
   transition: width 0.18s ease;
 }
 .home-sidebar.collapsed {
@@ -365,15 +406,15 @@ onBeforeUnmount(() => {
   margin-bottom: 12px;
 }
 .sidebar-label {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--home-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--home-faint);
 }
 .rail-toggle {
-  border: 1px solid var(--home-line);
-  background: var(--home-panel);
-  border-radius: 4px;
+  border: 1px dotted var(--home-dot);
+  background: none;
+  font-family: inherit;
   width: 24px;
   height: 24px;
   cursor: pointer;
@@ -394,6 +435,7 @@ onBeforeUnmount(() => {
   padding: 6px 4px;
   background: transparent;
   border: none;
+  font-family: inherit;
   cursor: pointer;
   color: var(--home-text);
   text-align: left;
@@ -414,7 +456,7 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 .sidebar-group-count {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--home-mono);
   font-size: 11px;
   color: var(--home-faint);
 }
@@ -422,7 +464,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   margin-left: 18px;
-  border-left: 1px solid var(--home-hairline);
+  border-left: 1px dotted var(--home-dot);
   padding-left: 10px;
 }
 
@@ -430,7 +472,7 @@ onBeforeUnmount(() => {
   flex: 1;
   max-width: 920px;
   padding: 56px 40px;
-  border-left: 1px solid var(--home-hairline);
+  border-left: 1px dotted var(--home-dot);
 }
 .home-main-full {
   max-width: none;
@@ -464,7 +506,7 @@ onBeforeUnmount(() => {
   }
 }
 .toc-label {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--home-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--home-faint);
@@ -560,7 +602,7 @@ onBeforeUnmount(() => {
     z-index: 30;
     transform: translateX(-100%);
     transition: transform 0.2s ease;
-    border-right: 1px solid var(--home-hairline);
+    border-right: 1px dotted var(--home-dot);
   }
   .home-sidebar.mobile-open {
     transform: translateX(0);
@@ -576,7 +618,7 @@ onBeforeUnmount(() => {
     gap: 2px;
     margin-bottom: 14px;
     padding-bottom: 14px;
-    border-bottom: 1px solid var(--home-hairline);
+    border-bottom: 1px dotted var(--home-dot);
   }
   .sidebar-mobile-nav a {
     padding: 5px 4px;
@@ -597,6 +639,9 @@ onBeforeUnmount(() => {
     max-width: 100%;
     padding: 24px 16px;
     border-left: none;
+  }
+  .home-main.home-main-full {
+    padding: 0;
   }
 
   .home-toc {

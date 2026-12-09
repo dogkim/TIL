@@ -5,6 +5,7 @@ import { useData, useRoute } from 'vitepress'
 // 💡 쪼갠 파일에서 초기화와 그리기 함수를 모두 가져옵니다.
 import { initSnowFlakes, snowEffect } from '../utils/snow.js'
 import { initCherryPetals, cherryEffect } from '../utils/cherryBlossom.js'
+import { atmosphereOn, loadAtmosphere } from '../utils/atmosphereState.js'
 
 const { frontmatter, isDark } = useData()
 const route = useRoute()
@@ -24,7 +25,7 @@ const initParticles = (width, height) => {
 }
 
 const draw = (currentTime) => {
-  if (frontmatter.value.layout !== 'home') {
+  if (frontmatter.value.layout !== 'home' || !atmosphereOn.value) {
     animationId = null
     return
   }
@@ -66,9 +67,9 @@ const start = () => {
 }
 
 watch(
-  [() => route.path, isDark], 
+  [() => route.path, isDark, atmosphereOn], 
   () => {
-    if (frontmatter.value.layout === 'home') {
+    if (frontmatter.value.layout === 'home' && atmosphereOn.value) {
       setTimeout(start, 100)
     } else {
       if (animationId) {
@@ -83,6 +84,7 @@ watch(
 )
 
 onMounted(() => {
+  loadAtmosphere()
   window.addEventListener('resize', start)
 })
 
@@ -95,7 +97,7 @@ onUnmounted(() => {
 <template>
   <ClientOnly>
     <canvas 
-      v-if="frontmatter.layout === 'home'" 
+      v-if="frontmatter.layout === 'home' && atmosphereOn" 
       ref="canvasRef" 
       class="atmosphere-canvas"
     />

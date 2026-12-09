@@ -1,31 +1,43 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --home-bg: oklch(0.972 0.005 265);
-  --home-panel: oklch(0.993 0.003 265);
-  --home-text: oklch(0.235 0.017 265);
-  --home-muted: oklch(0.545 0.013 265);
-  --home-faint: oklch(0.66 0.01 265);
-  --home-line: oklch(0.905 0.008 265);
-  --home-hairline: oklch(0.935 0.006 265);
-  --home-accent: oklch(0.5 0.165 272);
-  --home-accent-soft: oklch(0.94 0.03 272);
+  --home-bg: #fffdf7;
+  --home-panel: #f6f1e0;
+  --home-text: #1c1a17;
+  --home-muted: #55503f;
+  --home-faint: #857f6c;
+  --home-line: #cfc8b0;
+  --home-hairline: #e4dec9;
+  --home-dot: #1c1a17;
+  --home-accent: #2f6690;
+  --home-accent-soft: #e3ecf3;
+  --home-mark: #fff200;
+
+  /* 섹션 색 (라이트/다크 동일) */
+  --c-phil: #f0a500;
+  --c-rec: #5e8c45;
+  --c-cs: #2f6690;
+  --c-proj: #283470;
+
+  --home-mono: 'Nanum Gothic Coding', 'D2Coding', ui-monospace, monospace;
 }
 
 html.dark {
-  --home-bg: oklch(0.22 0.045 265);
-  --home-panel: oklch(0.27 0.05 265);
-  --home-text: oklch(0.935 0.008 265);
-  --home-muted: oklch(0.7 0.025 265);
-  --home-faint: oklch(0.58 0.025 265);
-  --home-line: oklch(0.36 0.05 265);
-  --home-hairline: oklch(0.32 0.045 265);
-  --home-accent: oklch(0.745 0.13 275);
-  --home-accent-soft: oklch(0.34 0.065 272);
+  --home-bg: #151412;
+  --home-panel: #1f1d19;
+  --home-text: #f2eee4;
+  --home-muted: #c2bcab;
+  --home-faint: #8f8977;
+  --home-line: #4b473d;
+  --home-hairline: #2e2b25;
+  --home-dot: #d9d4c4;
+  --home-accent: #86b8de;
+  --home-accent-soft: #223443;
 }
 
-/* 개별 문서 페이지도 홈페이지와 같은 팔레트/폰트를 쓰도록 VitePress 기본 테마 변수를 덮어씀 */
+/* 개별 문서 페이지도 홈페이지와 같은 팔레트를 쓰도록 VitePress 기본 테마 변수를 덮어씀 */
 :root {
   --vp-c-bg: var(--home-bg);
   --vp-c-bg-alt: var(--home-panel);
@@ -41,6 +53,7 @@ html.dark {
   --vp-c-brand-2: var(--home-accent);
   --vp-c-brand-3: var(--home-accent);
   --vp-c-brand-soft: var(--home-accent-soft);
+  /* 본문 글꼴은 그대로(Pretendard), 코드는 기존 JetBrains Mono */
   --vp-font-family-base: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
   --vp-font-family-mono: 'JetBrains Mono', monospace;
 }
@@ -48,4 +61,11 @@ html.dark {
 body {
   background: var(--home-bg);
   font-family: var(--vp-font-family-base);
+}
+
+/* 문서 제목(h1~h3)은 모노 */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  font-family: var(--home-mono);
 }

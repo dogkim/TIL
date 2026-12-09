@@ -36,16 +36,15 @@ const tags = computed(() => {
   margin-bottom: 16px;
 }
 .note-date {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--home-mono);
   font-size: 12px;
   color: var(--home-faint);
   margin-right: 4px;
 }
 .tag-chip {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  border: 1px solid var(--home-line);
-  border-radius: 4px;
+  font-family: var(--home-mono);
+  font-size: 11px;
+  border: 1px dotted var(--home-dot);
   padding: 2px 6px;
   color: var(--home-muted);
 }
