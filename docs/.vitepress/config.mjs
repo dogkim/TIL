@@ -24,7 +24,7 @@ export default defineConfig({
     headers: true, //page.headers 채우기 (우측 소제목 목차용)
     config: (md) => {
       md.use(mathjax3)
-      md.use(wikiLinkPlugin)
+      md.use(wikiLinkPlugin, { docsRoot })
       md.use(strongLenientPlugin)
       md.use(obsidianEmbedPlugin, { docsRoot })
       // <br> 뒤에 붙는 개행문자가 pre-wrap 때문에 공백 한 칸(들여쓰기)으로 보이는 걸 막음
