@@ -5,3 +5,5 @@ docs/.vitepress/cache/
 
 # raw LMS transcripts (copyrighted, personal use only — not for public repo)
 **/_raw/
+# Ethics: 교수 슬라이드 전체 번역은 로컬 전용 (저작권)
+docs/philosophy/Ethics/Raw-Transcripts/*_slides-translation.md
