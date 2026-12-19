@@ -1,0 +1,1 @@
+import{_ as e,o as t,c as n}from"./chunks/framework.mbOD3vTF.js";const _=JSON.parse('{"title":"Lounge","description":"","frontmatter":{"title":"Lounge"},"headers":[],"relativePath":"lounge/index.md","filePath":"lounge/index.md"}'),o={name:"lounge/index.md"};function a(r,s,c,i,d,l){return t(),n("div")}const m=e(o,[["render",a]]);export{_ as __pageData,m as default};
