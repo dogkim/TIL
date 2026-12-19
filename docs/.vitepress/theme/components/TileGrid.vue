@@ -59,7 +59,7 @@ defineProps({
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-/* 흰 글자 대비가 가장 낮은 기록(#5e8c45) 타일 때문에 투명도는 두지 않음 */
+/* 흰 글자 대비가 가장 낮은 기록(#557f3f, 4.67:1) 타일 때문에 투명도는 두지 않음 */
 .tile-sub {
   font-size: 13px;
 }

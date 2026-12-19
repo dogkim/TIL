@@ -3,8 +3,13 @@ import path from 'node:path'
 
 const isHidden = (name) => name === 'assets' || name.startsWith('_') || name === 'index.md'
 
-const titleFromFilename = (name) =>
-  name.replace(/\.md$/, '').replace(/^\d+[-.\s]*/, '')
+// 순번 접두사(1~3자리 숫자 + `.`/`-`/`_`/공백)만 지움: `01. Java 소개` → `Java 소개`, `1.기초` → `기초`
+// 4자리 이상 숫자로 시작하면 날짜로 보고 그대로 둠: `260720 온라인`, `0509_MIRO_...`, `261030`
+// 사이드바·타일·섹션 랜딩·이전/다음·검색 인덱스의 제목이 모두 이 함수에서 나옴 (파일·폴더 공통)
+const titleFromFilename = (name) => {
+  const base = name.replace(/\.md$/, '')
+  return base.replace(/^\d{1,3}[-._\s]+/, '') || base
+}
 
 function listEntries(dirAbs, excludeDirs = []) {
   if (!fs.existsSync(dirAbs)) return []
@@ -49,7 +54,7 @@ function buildTree(dirAbs, urlPrefix, excludeDirs = []) {
         const children = buildTree(childDir, childPrefix)
         const link = firstDocIn(childDir, childPrefix)
         if (!link) return null // 문서가 하나도 없는 빈 폴더는 사이드바에서 제외
-        return { title: e.name, link, children }
+        return { title: titleFromFilename(e.name), link, children }
       }
       if (!e.name.endsWith('.md')) return null // 이미지 등 문서가 아닌 파일 제외
       return { title: titleFromFilename(e.name), link: `${urlPrefix}/${e.name.replace(/\.md$/, '')}` }
@@ -151,7 +156,7 @@ const SECTION_BY_GROUP = {
 }
 
 function tileTitle(doc) {
-  // 파일명이 날짜뿐이면(예: 260827.md) titleFromFilename이 빈 문자열을 주므로 파일명을 그대로 씀
+  // 안전장치: 제목이 비면 파일명을 그대로 씀 (titleFromFilename은 날짜 파일명을 지우지 않으므로 보통 비지 않음)
   const title = doc.title || doc.fileName.replace(/\.md$/, '')
   if (doc.group === 'Projects') {
     const m = doc.link.match(/^\/computer\/project\/([^/]+)\/.+/)
