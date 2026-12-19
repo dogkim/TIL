@@ -128,7 +128,7 @@ watch(
   color: #1c1a17;
 }
 .snode-children {
-  border-left: 1px dotted var(--home-dot);
+  border-left: 1px dashed var(--home-dot);
   margin-left: 10px;
 }
 </style>

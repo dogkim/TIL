@@ -143,7 +143,7 @@ function goRandom() {
   font: inherit;
   background: none;
   color: inherit;
-  border: 1px dotted var(--home-dot);
+  border: 1px dashed var(--home-dot);
   padding: 8px 16px;
   cursor: pointer;
 }
@@ -158,7 +158,7 @@ function goRandom() {
   background: none;
 }
 .chip.on {
-  border: 1px solid var(--home-dot);
+  border: 1px solid var(--home-text); /* 테두리 색이 흐려져서 선택 표시는 글자색으로 또렷하게 */
 }
 .chip.round {
   border-radius: 99px;
@@ -167,7 +167,7 @@ function goRandom() {
 .home-empty {
   margin: 24px 0 0;
   padding: 24px 16px;
-  border: 1px dotted var(--home-dot);
+  border: 1px dashed var(--home-dot);
   color: var(--home-muted);
   text-align: center;
 }
@@ -182,7 +182,7 @@ function goRandom() {
   justify-content: space-between;
   margin-top: 56px;
   padding-top: 16px;
-  border-top: 1px dotted var(--home-dot);
+  border-top: 1px dashed var(--home-dot);
   font-size: 13px;
 }
 

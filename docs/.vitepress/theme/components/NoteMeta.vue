@@ -44,7 +44,7 @@ const tags = computed(() => {
 .tag-chip {
   font-family: var(--home-mono);
   font-size: 11px;
-  border: 1px dotted var(--home-dot);
+  border: 1px dashed var(--home-dot);
   padding: 2px 6px;
   color: var(--home-muted);
 }

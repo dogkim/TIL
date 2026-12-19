@@ -70,7 +70,7 @@ defineProps({
 .tile.pin {
   background: var(--home-bg);
   color: var(--home-text);
-  border: 1px dotted var(--home-dot);
+  border: 1px dashed var(--home-dot);
 }
 .tile.pin:hover,
 .tile.pin:focus-visible {

@@ -83,7 +83,7 @@ const others = computed(() => items.value.filter(it => !hasInfo(it.title)))
 .ps-card {
   display: flex;
   flex-direction: column;
-  border: 1px dotted var(--home-dot);
+  border: 1px dashed var(--home-dot);
   background: var(--home-bg);
   color: var(--home-text);
   text-decoration: none;
@@ -162,7 +162,7 @@ html.dark .ps-card:focus-visible {
 .ps-tags li {
   margin: 0;
   padding: 1px 8px;
-  border: 1px dotted var(--home-dot);
+  border: 1px dashed var(--home-dot);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -173,7 +173,7 @@ html.dark .ps-card:focus-visible {
   gap: 4px 12px;
   margin-top: auto;
   padding-top: 8px;
-  border-top: 1px dotted var(--home-dot);
+  border-top: 1px dashed var(--home-dot);
   font-size: 12px;
   color: var(--home-muted);
 }

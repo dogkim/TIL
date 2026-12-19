@@ -42,7 +42,7 @@ const items = computed(() =>
 }
 .lounge-empty {
   padding: 24px 16px;
-  border: 1px dotted var(--home-dot);
+  border: 1px dashed var(--home-dot);
   color: var(--home-muted);
   text-align: center;
 }

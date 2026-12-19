@@ -10,7 +10,7 @@
   --home-faint: #736d5b; /* #857f6c는 배경 대비 3.9:1이라 4.5:1 이상으로 어둡게 */
   --home-line: #cfc8b0;
   --home-hairline: #e4dec9;
-  --home-dot: #1c1a17;
+  --home-dot: #8f8875; /* 선은 파선 + 중간 톤: 진한 점선이 눈에 거슬려서 */
   --home-accent: #2f6690;
   --home-accent-soft: #e3ecf3;
   --home-mark: #fff200;
@@ -32,7 +32,7 @@ html.dark {
   --home-faint: #8f8977;
   --home-line: #4b473d;
   --home-hairline: #2e2b25;
-  --home-dot: #d9d4c4;
+  --home-dot: #6b6556; /* 어두운 배경에서 밝은 점이 깜빡여 보여 톤 낮춤 */
   --home-accent: #86b8de;
   --home-accent-soft: #223443;
 }

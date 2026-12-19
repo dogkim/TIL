@@ -308,7 +308,7 @@ html.dark .when-light {
   display: flex;
   align-items: center;
   padding: 0 32px;
-  border-bottom: 1px dotted var(--home-dot);
+  border-bottom: 1px dashed var(--home-dot);
   background: var(--home-bg);
 }
 .home-header-left {
@@ -367,7 +367,7 @@ html.dark .when-light {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px dotted var(--home-dot);
+  border: 1px dashed var(--home-dot);
   background: none;
   color: var(--home-text);
   padding: 6px 10px;
@@ -387,7 +387,7 @@ html.dark .when-light {
 .home-theme-btn {
   min-width: 32px;
   height: 32px;
-  border: 1px dotted var(--home-dot);
+  border: 1px dashed var(--home-dot);
   background: none;
   font: inherit;
   font-size: 13px;
@@ -400,7 +400,7 @@ html.dark .when-light {
   border-style: solid;
 }
 .home-fx-btn.off {
-  border-style: dotted;
+  border-style: dashed;
   color: var(--home-faint);
 }
 
@@ -416,7 +416,7 @@ html.dark .when-light {
   height: calc(100vh - 57px);
   overflow-y: auto;
   padding: 20px 16px;
-  border-right: 1px dotted var(--home-dot);
+  border-right: 1px dashed var(--home-dot);
   transition: width 0.18s ease;
 }
 .home-sidebar.collapsed {
@@ -444,7 +444,7 @@ html.dark .when-light {
   color: var(--home-faint);
 }
 .rail-toggle {
-  border: 1px dotted var(--home-dot);
+  border: 1px dashed var(--home-dot);
   background: none;
   font-family: inherit;
   width: 24px;
@@ -496,7 +496,7 @@ html.dark .when-light {
   display: flex;
   flex-direction: column;
   margin-left: 18px;
-  border-left: 1px dotted var(--home-dot);
+  border-left: 1px dashed var(--home-dot);
   padding-left: 10px;
 }
 
@@ -504,7 +504,7 @@ html.dark .when-light {
   flex: 1;
   max-width: 920px;
   padding: 56px 40px;
-  border-left: 1px dotted var(--home-dot);
+  border-left: 1px dashed var(--home-dot);
 }
 .home-main-full {
   max-width: none;
@@ -634,7 +634,7 @@ html.dark .when-light {
     z-index: 30;
     transform: translateX(-100%);
     transition: transform 0.2s ease;
-    border-right: 1px dotted var(--home-dot);
+    border-right: 1px dashed var(--home-dot);
   }
   .home-sidebar.mobile-open {
     transform: translateX(0);
@@ -650,7 +650,7 @@ html.dark .when-light {
     gap: 2px;
     margin-bottom: 14px;
     padding-bottom: 14px;
-    border-bottom: 1px dotted var(--home-dot);
+    border-bottom: 1px dashed var(--home-dot);
   }
   .sidebar-mobile-nav a {
     padding: 5px 4px;
